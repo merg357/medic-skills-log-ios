@@ -1,0 +1,8 @@
+{
+  "appId": "com.mergifystudios.medicskillslog",
+  "appName": "Medic Skills Log",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

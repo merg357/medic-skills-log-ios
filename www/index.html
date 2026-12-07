@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medic Skills Log</title>
+<style>
+/* Mergify Design Standard v1 tokens (inlined from kit/web/tokens.css) */
+:root{
+  --bg:#0b1017; --surface:#111927; --surface-1:#16202f; --surface-2:#1b2839; --surface-3:#22334a;
+  --on-surface:#e6eef7; --on-variant:#9db0c5; --outline:#2c3e55;
+  --primary:#2dd4bf; --primary-ink:#062a26; --primary-dim:rgba(45,212,191,.14);
+  --accent-grad:linear-gradient(135deg,#14b8a6,#2dd4bf 55%,#67e8f9);
+  --success:#34d399; --success-dim:rgba(52,211,153,.13); --warning:#fbbf24; --warning-dim:rgba(251,191,36,.13);
+  --danger:#f87171; --danger-dim:rgba(248,113,113,.13); --danger-solid:#d13438; --danger-solid-ink:#ffffff;
+  --scrim:rgba(3,7,12,.62);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px;
+  --page-pad:var(--sp-4); --tap-min:44px;
+  --r-xs:4px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-2xl:28px; --r-full:999px;
+  --el-1:0 1px 2px rgba(0,0,0,.35),0 1px 6px rgba(0,0,0,.22);
+  --el-2:0 4px 10px rgba(0,0,0,.38),0 2px 4px rgba(0,0,0,.25);
+  --el-3:0 10px 28px rgba(0,0,0,.5),0 4px 8px rgba(0,0,0,.3);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fs-display:28px; --lh-display:34px; --fs-title:20px; --lh-title:26px;
+  --fs-heading:16px; --lh-heading:22px; --fs-body:15px; --lh-body:21px;
+  --fs-label:13px; --lh-label:18px; --fs-caption:12px; --lh-caption:16px;
+  --dur-1:90ms; --dur-2:160ms; --dur-3:240ms; --dur-4:320ms; --dur-5:480ms;
+  --ease-standard:cubic-bezier(0.2,0,0,1); --ease-emph-decelerate:cubic-bezier(0.05,0.7,0.1,1);
+  --ease-spring:cubic-bezier(0.34,1.3,0.4,1);
+  --nav-h:64px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg); color:var(--on-surface); font-family:var(--font);
+  font-size:var(--fs-body); line-height:var(--lh-body); padding-bottom:calc(var(--nav-h) + 12px)}
+button{font-family:var(--font); cursor:pointer}
+input,textarea,select{font-family:var(--font)}
+h1,h2,h3{margin:0}
+.hidden{display:none !important}
+
+/* ---- App bar ---- */
+.appbar{position:sticky; top:0; z-index:30; background:var(--bg);
+  padding:var(--sp-4) var(--page-pad) var(--sp-2); display:flex; align-items:center; gap:var(--sp-3)}
+.appbar .brandmark{width:38px;height:38px;border-radius:var(--r-md);background:var(--accent-grad);
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.appbar .brandmark svg{width:24px;height:24px}
+.appbar h1{font-size:var(--fs-title); line-height:var(--lh-title); font-weight:700}
+.appbar .sub{font-size:var(--fs-caption); line-height:var(--lh-caption); color:var(--on-variant)}
+.appbar .spacer{flex:1}
+.iconbtn{background:var(--surface-2); border:1px solid var(--outline); color:var(--on-surface);
+  border-radius:var(--r-full); min-width:var(--tap-min); height:var(--tap-min);
+  display:inline-flex; align-items:center; justify-content:center; padding:0 var(--sp-3);
+  font-size:var(--fs-label); transition:transform var(--dur-1) var(--ease-standard), background var(--dur-2)}
+.iconbtn:active{transform:scale(.96)}
+
+/* ---- Layout / views ---- */
+main{padding:0 var(--page-pad)}
+.view{display:none}
+.view.active{display:block; animation:viewin var(--dur-3) var(--ease-emph-decelerate)}
+@keyframes viewin{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)}}
+.card{background:var(--surface-1); border:1px solid var(--outline); border-radius:var(--r-lg);
+  padding:var(--sp-4); margin-bottom:var(--sp-3); box-shadow:var(--el-1)}
+.card.tappable{transition:transform var(--dur-1) var(--ease-standard), background var(--dur-2)}
+.card.tappable:active{transform:scale(.985); background:var(--surface-2)}
+.row{display:flex; align-items:center; gap:var(--sp-3)}
+.row .grow{flex:1; min-width:0}
+.mut{color:var(--on-variant)} .small{font-size:var(--fs-label); line-height:var(--lh-label)}
+.cap{font-size:var(--fs-caption); line-height:var(--lh-caption); color:var(--on-variant)}
+.sec-title{font-size:var(--fs-heading); line-height:var(--lh-heading); font-weight:700; margin:var(--sp-5) 0 var(--sp-2)}
+.sec-title:first-child{margin-top:var(--sp-2)}
+.backlink{background:none;border:none;color:var(--primary);font-size:var(--fs-label);font-weight:600;
+  padding:var(--sp-2) 0; display:inline-flex; align-items:center; gap:var(--sp-1)}
+.backlink:active{transform:scale(.97)}
+
+/* ---- Buttons ---- */
+.btn{border:none; border-radius:var(--r-full); min-height:var(--tap-min); padding:0 var(--sp-5);
+  font-size:var(--fs-body); font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2);
+  transition:transform var(--dur-1) var(--ease-standard), opacity var(--dur-2)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent-grad); color:var(--primary-ink)}
+.btn.ghost{background:var(--surface-2); color:var(--on-surface); border:1px solid var(--outline)}
+.btn.danger{background:var(--danger-dim); color:var(--danger)}
+.btn.block{width:100%}
+.btn.sm{min-height:38px; padding:0 var(--sp-4); font-size:var(--fs-label)}
+.btnrow{display:flex; gap:var(--sp-2); flex-wrap:wrap; margin:var(--sp-3) 0}
+.btnrow .btn{flex:1}
+
+/* ---- Forms ---- */
+label.flabel{display:block; font-size:var(--fs-label); line-height:var(--lh-label);
+  color:var(--on-variant); font-weight:600; margin:var(--sp-4) 0 var(--sp-2)}
+input[type=text],input[type=tel],input[type=date],input[type=number],textarea,select{
+  width:100%; background:var(--surface-2); border:1px solid var(--outline); color:var(--on-surface);
+  border-radius:var(--r-md); padding:var(--sp-3); font-size:var(--fs-body); line-height:var(--lh-body); outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--primary)}
+textarea{min-height:64px; resize:vertical}
+.chips{display:flex; flex-wrap:wrap; gap:var(--sp-2)}
+.chip{background:var(--surface-2); border:1px solid var(--outline); color:var(--on-surface);
+  border-radius:var(--r-full); min-height:38px; padding:0 var(--sp-3);
+  font-size:var(--fs-label); display:inline-flex; align-items:center; gap:var(--sp-1);
+  transition:transform var(--dur-1) var(--ease-standard), background var(--dur-2), color var(--dur-2), border-color var(--dur-2)}
+.chip:active{transform:scale(.95)}
+.chip.on{background:var(--primary-dim); border-color:var(--primary); color:var(--primary); font-weight:600}
+.seg{display:flex; gap:var(--sp-2)}
+.seg button{flex:1; min-height:48px; border-radius:var(--r-md);
+  background:var(--surface-2); border:1px solid var(--outline); color:var(--on-surface); font-size:var(--fs-body); font-weight:600;
+  transition:transform var(--dur-1), background var(--dur-2), color var(--dur-2), border-color var(--dur-2)}
+.seg button:active{transform:scale(.97)}
+.seg button.on-ok{background:var(--success-dim); color:var(--success); border-color:var(--success)}
+.seg button.on-att{background:var(--warning-dim); color:var(--warning); border-color:var(--warning)}
+
+/* ---- Stats / progress ---- */
+.statgrid{display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); margin-bottom:var(--sp-3)}
+.stat{background:var(--surface-1); border:1px solid var(--outline); border-radius:var(--r-lg);
+  padding:var(--sp-4); box-shadow:var(--el-1)}
+.stat .num{font-size:var(--fs-display); line-height:var(--lh-display); font-weight:700}
+.stat .lbl{font-size:var(--fs-caption); line-height:var(--lh-caption); color:var(--on-variant); margin-top:2px}
+.pbar{height:8px; border-radius:var(--r-full); background:var(--surface-3); overflow:hidden; margin-top:var(--sp-2)}
+.pbar .fill{height:100%; width:100%; border-radius:var(--r-full); background:var(--accent-grad);
+  transform-origin:left center; transform:scaleX(0); transition:transform var(--dur-5) var(--ease-spring)}
+.pbar .fill.done{background:var(--success)}
+.badge{border-radius:var(--r-full); padding:2px var(--sp-2); font-size:var(--fs-caption); font-weight:700; white-space:nowrap}
+.badge.ok{background:var(--success-dim); color:var(--success)}
+.badge.att{background:var(--warning-dim); color:var(--warning)}
+.badge.teal{background:var(--primary-dim); color:var(--primary)}
+.badge.grey{background:var(--surface-3); color:var(--on-variant)}
+
+/* ---- Lists ---- */
+.skillname{font-size:var(--fs-body); line-height:var(--lh-body); font-weight:600}
+.empty{border:1.5px dashed var(--outline); border-radius:var(--r-lg); padding:var(--sp-6) var(--sp-4);
+  text-align:center; color:var(--on-variant); margin:var(--sp-4) 0}
+.search{margin:var(--sp-2) 0 var(--sp-3)}
+.entrymeta{font-size:var(--fs-caption); line-height:var(--lh-caption); color:var(--on-variant)}
+.divider{height:1px; background:var(--outline); margin:var(--sp-4) 0}
+.notebox{white-space:pre-wrap; word-break:break-word; background:var(--surface-2);
+  border:1px solid var(--outline); border-radius:var(--r-md); padding:var(--sp-3)}
+
+/* ---- Bottom nav ---- */
+.bottomnav{position:fixed; left:0; right:0; bottom:0; z-index:40; height:var(--nav-h);
+  background:var(--surface); border-top:1px solid var(--outline); display:flex}
+.bottomnav button{flex:1; background:none; border:none; color:var(--on-variant);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  font-size:var(--fs-caption); font-weight:600; transition:color var(--dur-2), transform var(--dur-1)}
+.bottomnav button:active{transform:scale(.94)}
+.bottomnav button.on{color:var(--primary)}
+.bottomnav button svg{width:23px; height:23px}
+.bottomnav .fabdot{width:40px;height:40px;border-radius:var(--r-full);background:var(--accent-grad);
+  display:flex;align-items:center;justify-content:center; margin-top:-14px; box-shadow:var(--el-2)}
+.bottomnav .fabdot svg{width:22px;height:22px}
+
+/* ---- Sheet / dialog / toast ---- */
+.scrim{position:fixed; inset:0; background:var(--scrim); z-index:50; opacity:0; pointer-events:none;
+  transition:opacity var(--dur-3) var(--ease-standard)}
+.scrim.show{opacity:1; pointer-events:auto}
+.sheet{position:fixed; left:0; right:0; bottom:0; z-index:51; background:var(--surface);
+  border-radius:var(--r-2xl) var(--r-2xl) 0 0; padding:var(--sp-5) var(--page-pad) calc(var(--sp-6) + 8px);
+  transform:translateY(105%); transition:transform var(--dur-4) var(--ease-emph-decelerate);
+  max-height:82vh; overflow-y:auto}
+.sheet.show{transform:translateY(0)}
+.sheet h2{font-size:var(--fs-title); line-height:var(--lh-title); margin-bottom:var(--sp-2)}
+.sheet .menuitem{display:flex; align-items:center; gap:var(--sp-3); width:100%; text-align:left;
+  background:none; border:none; color:var(--on-surface); font-size:var(--fs-body); font-weight:600;
+  padding:var(--sp-3) var(--sp-2); border-radius:var(--r-md)}
+.sheet .menuitem:active{background:var(--surface-2)}
+.sheet .menuitem svg{width:22px;height:22px; color:var(--primary); flex:0 0 auto}
+.dialog{position:fixed; z-index:60; left:50%; top:50%; width:calc(100% - 48px); max-width:400px;
+  background:var(--surface); border:1px solid var(--outline); border-radius:var(--r-xl);
+  padding:var(--sp-5); transform:translate(-50%,-50%) scale(.96); opacity:0; pointer-events:none;
+  transition:transform var(--dur-3) var(--ease-spring), opacity var(--dur-2)}
+.dialog.show{transform:translate(-50%,-50%) scale(1); opacity:1; pointer-events:auto}
+.dialog h3{font-size:var(--fs-heading); line-height:var(--lh-heading); margin-bottom:var(--sp-2)}
+.toast{position:fixed; left:50%; bottom:calc(var(--nav-h) + var(--sp-4)); transform:translateX(-50%) translateY(16px);
+  background:var(--surface-3); color:var(--on-surface); border:1px solid var(--outline);
+  border-radius:var(--r-full); padding:var(--sp-2) var(--sp-4); font-size:var(--fs-label); font-weight:600;
+  opacity:0; pointer-events:none; transition:opacity var(--dur-3), transform var(--dur-3) var(--ease-emph-decelerate); z-index:70;
+  max-width:calc(100% - 32px); text-align:center}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+.switchrow{display:flex; align-items:center; gap:var(--sp-3); padding:var(--sp-3) 0}
+.switch{margin-left:auto; width:52px; height:30px; border-radius:var(--r-full); background:var(--surface-3);
+  border:1px solid var(--outline); position:relative; flex:0 0 auto; transition:background var(--dur-2)}
+.switch .knob{position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:var(--r-full);
+  background:var(--on-variant); transition:transform var(--dur-2) var(--ease-spring), background var(--dur-2)}
+.switch.on{background:var(--primary-dim); border-color:var(--primary)}
+.switch.on .knob{transform:translateX(22px); background:var(--primary)}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
+}
+body.reduced *,body.reduced *::before,body.reduced *::after{
+  animation-duration:.01ms !important; transition-duration:.01ms !important}
+
+/* ---- Print (report only) ---- */
+#printdoc{display:none}
+@media print{
+  .appbar,main,.bottomnav,.scrim,.sheet,.dialog,.toast{display:none !important}
+  body{background:#fff; color:#000; padding:0}
+  #printdoc{display:block; font-family:Georgia,serif; color:#000; padding:16px}
+  #printdoc pre{white-space:pre-wrap; font-family:inherit; font-size:13px; line-height:1.5}
+}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="brandmark" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#062a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M7.5 13h2l1.2-2.6 2 4.4 1.3-1.8h2.5"/></svg>
+  </div>
+  <div>
+    <h1>Medic Skills Log</h1>
+    <div class="sub">Clinical skills tracker · records only</div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HOME / DASHBOARD -->
+  <section class="view" id="view-home">
+    <div class="statgrid">
+      <div class="stat"><div class="num" id="st-total">0</div><div class="lbl">Total entries logged</div></div>
+      <div class="stat"><div class="num" id="st-rate">—</div><div class="lbl">Success rate</div></div>
+      <div class="stat"><div class="num" id="st-week">0</div><div class="lbl">Entries this week</div></div>
+      <div class="stat"><div class="num" id="st-targets">0/0</div><div class="lbl">Targets met</div></div>
+    </div>
+    <div id="home-targets-wrap">
+      <h2 class="sec-title">Target progress</h2>
+      <div id="home-targets"></div>
+    </div>
+    <h2 class="sec-title">Recent entries</h2>
+    <div id="home-recent"></div>
+    <div class="empty hidden" id="home-empty">
+      <p><strong>No skills logged yet.</strong></p>
+      <p class="small">Tap <strong>Log</strong> below after your next lab, clinical, or field shift to start building your skills record.</p>
+    </div>
+  </section>
+
+  <!-- SKILLS LIBRARY -->
+  <section class="view" id="view-skills">
+    <div class="search"><input type="text" id="skills-search" placeholder="Search skills…" autocomplete="off"></div>
+    <div id="skills-list"></div>
+    <button class="btn ghost block" id="btn-add-skill">+ Add your own skill</button>
+    <div class="card hidden" id="addskill-card">
+      <label class="flabel" for="addskill-name" style="margin-top:0">Skill name</label>
+      <input type="text" id="addskill-name" placeholder="e.g. a skill your program tracks" autocomplete="off">
+      <p class="cap" style="margin-top:var(--sp-2)">Custom skills appear under “My Skills” and work exactly like the built-in list — counters, targets, and exports included.</p>
+      <div class="btnrow">
+        <button class="btn primary" id="addskill-save">Add skill</button>
+        <button class="btn ghost" id="addskill-cancel">Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILL DETAIL -->
+  <section class="view" id="view-skill">
+    <button class="backlink" data-back="skills">‹ All skills</button>
+    <h2 style="font-size:var(--fs-title);line-height:var(--lh-title)" id="sk-name"></h2>
+    <div class="cap" id="sk-cat"></div>
+    <div class="statgrid" style="margin-top:var(--sp-4)">
+      <div class="stat"><div class="num" id="sk-ok">0</div><div class="lbl">Successful</div></div>
+      <div class="stat"><div class="num" id="sk-att">0</div><div class="lbl">Total attempts</div></div>
+      <div class="stat"><div class="num" id="sk-rate">—</div><div class="lbl">Success rate</div></div>
+      <div class="stat"><div class="num" id="sk-last">—</div><div class="lbl">Last logged</div></div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="grow"><strong>Requirement target</strong><div class="cap">Successful completions you are working toward — set by your program or by you.</div></div></div>
+      <div id="sk-progress"></div>
+      <label class="flabel" for="sk-target-input">Target (successful completions)</label>
+      <div class="row">
+        <div class="grow"><input type="number" id="sk-target-input" min="0" inputmode="numeric" placeholder="e.g. 25"></div>
+        <button class="btn primary" id="sk-target-set">Set</button>
+        <button class="btn ghost" id="sk-target-clear">Clear</button>
+      </div>
+    </div>
+    <button class="btn primary block" id="sk-log-btn">Log this skill</button>
+    <h2 class="sec-title">History for this skill</h2>
+    <div id="sk-history"></div>
+    <div id="sk-custom-wrap" class="hidden">
+      <div class="divider"></div>
+      <button class="btn danger block" id="sk-delete-custom">Delete this custom skill</button>
+    </div>
+  </section>
+
+  <!-- LOG: SKILL PICKER -->
+  <section class="view" id="view-logpick">
+    <h2 style="font-size:var(--fs-title);line-height:var(--lh-title)">Log a skill</h2>
+    <p class="cap">Pick the skill you performed. Entries take seconds — you can add detail now or edit later.</p>
+    <div class="search"><input type="text" id="logpick-search" placeholder="Search skills…" autocomplete="off"></div>
+    <div id="logpick-list"></div>
+  </section>
+
+  <!-- LOG / EDIT FORM -->
+  <section class="view" id="view-logform">
+    <button class="backlink" id="lf-back">‹ Choose a different skill</button>
+    <h2 style="font-size:var(--fs-title);line-height:var(--lh-title)" id="lf-title">Log entry</h2>
+    <div class="cap" id="lf-skillname"></div>
+    <label class="flabel">Result</label>
+    <div class="seg" id="lf-result">
+      <button type="button" id="lf-ok">✓ Successful</button>
+      <button type="button" id="lf-att">Attempt only</button>
+    </div>
+    <label class="flabel" for="lf-date">Date</label>
+    <input type="date" id="lf-date">
+    <label class="flabel">Setting</label>
+    <div class="chips" id="lf-setting"></div>
+    <label class="flabel">Patient age band</label>
+    <div class="chips" id="lf-age"></div>
+    <p class="cap" style="margin-top:var(--sp-2)">Age band only — never log a patient's name or any identifying detail.</p>
+    <label class="flabel" for="lf-preceptor">Preceptor (optional)</label>
+    <input type="text" id="lf-preceptor" placeholder="Preceptor or evaluator name" autocomplete="off">
+    <label class="flabel" for="lf-notes">Notes (optional)</label>
+    <textarea id="lf-notes" placeholder="What went well, what to practice next…"></textarea>
+    <div class="btnrow">
+      <button class="btn primary" id="lf-save">Save entry</button>
+    </div>
+    <div id="lf-delete-wrap" class="hidden">
+      <div class="divider"></div>
+      <button class="btn danger block" id="lf-delete">Delete this entry</button>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="view" id="view-history">
+    <h2 style="font-size:var(--fs-title);line-height:var(--lh-title)">History</h2>
+    <div class="search"><input type="text" id="hist-search" placeholder="Search notes &amp; preceptors…" autocomplete="off"></div>
+    <label class="flabel" for="hist-skill">Skill</label>
+    <select id="hist-skill"></select>
+    <div class="row" style="margin-top:var(--sp-3)">
+      <div class="grow">
+        <select id="hist-setting" aria-label="Filter by setting">
+          <option value="">All settings</option><option>Field</option><option>Clinical</option><option>Lab</option><option>Sim</option>
+        </select>
+      </div>
+      <div class="grow">
+        <select id="hist-result" aria-label="Filter by result">
+          <option value="">All results</option><option value="ok">Successful</option><option value="att">Attempt only</option>
+        </select>
+      </div>
+    </div>
+    <div id="hist-count" class="cap" style="margin:var(--sp-3) 0"></div>
+    <div id="hist-list"></div>
+  </section>
+
+  <!-- EXPORT -->
+  <section class="view" id="view-export">
+    <button class="backlink" data-back="home">‹ Back</button>
+    <h2 style="font-size:var(--fs-title);line-height:var(--lh-title)">Export your record</h2>
+    <p class="small mut">A summary of every skill — attempts, successful completions, success rate, and target progress — plus the full dated log. Made to hand to a preceptor, instructor, or program.</p>
+    <div class="btnrow" style="flex-direction:column">
+      <button class="btn primary block" id="ex-share">Share report (text)</button>
+      <button class="btn ghost block" id="ex-txt">Save report (.txt)</button>
+      <button class="btn ghost block" id="ex-csv">Save log (.csv)</button>
+      <button class="btn ghost block" id="ex-print">Print / save as PDF</button>
+    </div>
+    <label class="flabel">Report preview</label>
+    <div class="notebox small" id="ex-preview" style="max-height:300px;overflow-y:auto"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings">
+    <button class="backlink" data-back="home">‹ Back</button>
+    <h2 style="font-size:var(--fs-title);line-height:var(--lh-title)">Settings</h2>
+    <label class="flabel" for="set-name">Your name (shown on exports)</label>
+    <input type="text" id="set-name" placeholder="e.g. J. Mergenthaler" autocomplete="off">
+    <label class="flabel" for="set-program">Program / agency (shown on exports)</label>
+    <input type="text" id="set-program" placeholder="e.g. Paramedic Program, Class of 2027" autocomplete="off">
+    <div class="switchrow">
+      <div class="grow"><strong>Reduce motion</strong><div class="cap">Calms animations in the app. The system setting is always honored too.</div></div>
+      <div class="switch" id="set-motion" role="switch" aria-checked="false" tabindex="0"><div class="knob"></div></div>
+    </div>
+    <div class="divider"></div>
+    <button class="btn primary block" id="set-save">Save settings</button>
+    <div class="divider"></div>
+    <h3 style="font-size:var(--fs-heading)">Danger zone</h3>
+    <p class="cap">Erase removes every entry, target, custom skill, and setting from this device. There is no undo — export first if you need the record.</p>
+    <button class="btn danger block" id="set-erase">Erase all data</button>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="view" id="view-about">
+    <button class="backlink" data-back="home">‹ Back</button>
+    <h2 style="font-size:var(--fs-title);line-height:var(--lh-title)">About Medic Skills Log</h2>
+    <div class="card" style="margin-top:var(--sp-3)">
+      <p class="small">Medic Skills Log is a personal record-keeping tool for paramedic and EMT students and working clinicians. It tracks the skills you perform — in the field, in clinical rotations, in lab, and in simulation — against the requirement targets you set, and exports a clean summary for your preceptor or program.</p>
+      <p class="small"><strong>Records only.</strong> This app does not provide medical advice, treatment protocols, drug information, or dosing guidance of any kind, and it is not affiliated with or endorsed by any certifying body or education program. Your program's own requirements and your medical director's protocols always govern.</p>
+      <p class="small"><strong>No patient identifiers — by design.</strong> There is no field for a patient's name or any identifying detail. Entries record a skill, a date, a setting, and an age band only. Keep it that way: never put patient-identifying information in the notes field.</p>
+      <p class="small">The built-in skill list follows the skill categories used in published paramedic education standards and skills-lab portfolios (airway &amp; ventilation, vascular access, cardiac, medication administration, assessment, trauma, OB &amp; pediatrics). Targets are yours to set — the app ships with none, because programs differ.</p>
+      <p class="small mut">Version 1.0.0 · Works fully offline · All data stays on this device.</p>
+    </div>
+  </section>
+
+  <!-- PRIVACY -->
+  <section class="view" id="view-privacy">
+    <button class="backlink" data-back="home">‹ Back</button>
+    <h2 style="font-size:var(--fs-title);line-height:var(--lh-title)">Privacy</h2>
+    <div class="card" style="margin-top:var(--sp-3)">
+      <p class="small">Medic Skills Log collects nothing. The app has no accounts, no analytics, no ads, and no network access — it cannot send your data anywhere.</p>
+      <p class="small">Everything you enter — skill entries, targets, your name and program for export headers — is stored only in this app's storage on your device. Exports happen only when you tap Share, Save, or Print, and go only where you send them.</p>
+      <p class="small">Uninstalling the app, or using Erase all data in Settings, permanently deletes the stored record from this device.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottomnav">
+  <button id="nav-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Home</button>
+  <button id="nav-skills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 12l2 2 4-4"/></svg>Skills</button>
+  <button id="nav-log"><span class="fabdot"><svg viewBox="0 0 24 24" fill="none" stroke="#062a26" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Log</button>
+  <button id="nav-history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 3"/></svg>History</button>
+  <button id="nav-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="sheet" id="moreSheet">
+  <h2>More</h2>
+  <button class="menuitem" data-goto="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>Export record</button>
+  <button class="menuitem" data-goto="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.06-.4.1-.8.1-1.2Z"/></svg>Settings</button>
+  <button class="menuitem" data-goto="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>About</button>
+  <button class="menuitem" data-goto="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.2-7 10-3.8-1.8-7-5-7-10V6z"/></svg>Privacy</button>
+</div>
+
+<div class="dialog" id="confirmDialog">
+  <h3 id="cd-title">Are you sure?</h3>
+  <p class="small mut" id="cd-body"></p>
+  <div class="btnrow">
+    <button class="btn ghost" id="cd-cancel">Cancel</button>
+    <button class="btn danger" id="cd-ok" style="background:var(--danger-solid);color:var(--danger-solid-ink)">Delete</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printdoc"><pre id="printtext"></pre></div>
+
+<script>
+"use strict";
+/* ============ Skill library ============
+   Categories follow the skill groupings used in published paramedic
+   education standards and skills-lab portfolios (airway & ventilation,
+   vascular access, cardiac, medication administration, assessment,
+   trauma, OB & pediatrics). Names only — no protocols, no guidance. */
+var CATS = [
+  {id:"airway",  name:"Airway & Ventilation"},
+  {id:"vascular",name:"Vascular Access"},
+  {id:"cardiac", name:"Cardiac"},
+  {id:"meds",    name:"Medication Administration"},
+  {id:"assess",  name:"Assessment"},
+  {id:"trauma",  name:"Trauma Skills"},
+  {id:"obpeds",  name:"OB & Pediatrics"},
+  {id:"custom",  name:"My Skills"}
+];
+var SKILLS = [
+  ["opa","OPA insertion","airway"],["npa","NPA insertion","airway"],
+  ["bvm","BVM ventilation","airway"],["sga","Supraglottic airway","airway"],
+  ["ett","ET intubation — oral","airway"],["nti","Nasotracheal intubation","airway"],
+  ["etco2","Capnography (EtCO2)","airway"],["suction","Airway suctioning","airway"],
+  ["cpap","CPAP / BiPAP","airway"],["o2","Oxygen administration","airway"],
+  ["iv","Peripheral IV start","vascular"],["ivf","IV fluid administration","vascular"],
+  ["io","Intraosseous (IO) access","vascular"],["ej","External jugular IV","vascular"],
+  ["draw","Blood draw / venipuncture","vascular"],
+  ["ecg12","12-lead ECG","cardiac"],["monitor","Cardiac monitoring","cardiac"],
+  ["defib","Defibrillation","cardiac"],["cardio","Synchronized cardioversion","cardiac"],
+  ["pacing","Transcutaneous pacing","cardiac"],["cpr","CPR / arrest management","cardiac"],
+  ["mediv","Medication — IV push","meds"],["medinf","Medication — IV infusion","meds"],
+  ["medim","Medication — IM","meds"],["medsq","Medication — subcutaneous","meds"],
+  ["medneb","Medication — nebulized","meds"],["medpo","Medication — oral","meds"],
+  ["medin","Medication — intranasal","meds"],
+  ["asmed","Patient assessment — medical","assess"],["astra","Patient assessment — trauma","assess"],
+  ["vitals","Vital signs set","assess"],["glucose","Blood glucose check","assess"],
+  ["stroke","Stroke scale assessment","assess"],
+  ["bleed","Bleeding control / tourniquet","trauma"],["splintlb","Splinting — long bone","trauma"],
+  ["splintj","Splinting — joint","trauma"],["smr","Spinal motion restriction","trauma"],
+  ["tract","Traction splint","trauma"],["decomp","Needle decompression","trauma"],
+  ["delivery","Childbirth assist","obpeds"],["neo","Neonatal resuscitation","obpeds"],
+  ["pedsassess","Pediatric assessment","obpeds"]
+];
+var SETTINGS = ["Field","Clinical","Lab","Sim"];
+var AGES = ["Adult","Pediatric","Infant","Neonate","N/A — sim/manikin"];
+
+/* ============ State ============ */
+var DB_KEY = "medic_skills_log_v1";
+function blankDb(){ return {entries:[], targets:{}, custom:[], orphans:{}, settings:{name:"", program:"", reduceMotion:false}}; }
+var db = blankDb();
+try{
+  var raw = localStorage.getItem(DB_KEY);
+  if(raw){ var d = JSON.parse(raw);
+    if(d && typeof d === "object"){
+      db.entries = Array.isArray(d.entries) ? d.entries : [];
+      db.targets = (d.targets && typeof d.targets === "object") ? d.targets : {};
+      db.custom = Array.isArray(d.custom) ? d.custom : [];
+      db.orphans = (d.orphans && typeof d.orphans === "object") ? d.orphans : {};
+      db.settings = Object.assign(blankDb().settings, d.settings || {});
+    }
+  }
+}catch(e){}
+function saveDb(){ try{ localStorage.setItem(DB_KEY, JSON.stringify(db)); }catch(e){ toast("Storage full — changes kept on screen only"); } }
+
+function allSkills(){
+  var list = SKILLS.map(function(s){ return {id:s[0], name:s[1], cat:s[2], custom:false}; });
+  db.custom.forEach(function(c){ list.push({id:c.id, name:c.name, cat:"custom", custom:true}); });
+  return list;
+}
+function skillById(id){
+  var all = allSkills();
+  for(var i=0;i<all.length;i++) if(all[i].id === id) return all[i];
+  if(db.orphans && db.orphans[id]) return {id:id, name:db.orphans[id], cat:"custom", custom:false};
+  return {id:id, name:"(removed skill)", cat:"custom", custom:false};
+}
+function catName(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i].name; return id; }
+function statsFor(skillId){
+  var att=0, ok=0, last=null;
+  db.entries.forEach(function(e){
+    if(e.skill !== skillId) return;
+    att++; if(e.ok) ok++;
+    if(!last || e.date > last) last = e.date;
+  });
+  return {att:att, ok:ok, rate:(att ? Math.round(ok/att*100) : null), last:last};
+}
+function uid(){ return "e" + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmtDate(iso){
+  if(!iso) return "—";
+  var p = iso.split("-"); if(p.length !== 3) return iso;
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return months[parseInt(p[1],10)-1] + " " + parseInt(p[2],10) + ", " + p[0];
+}
+function todayStr(){ var d = new Date(); var m = d.getMonth()+1, day = d.getDate();
+  return d.getFullYear() + "-" + (m<10?"0":"") + m + "-" + (day<10?"0":"") + day; }
+function weekStartStr(){ var d = new Date(); var dow = (d.getDay()+6)%7; d.setDate(d.getDate()-dow);
+  var m = d.getMonth()+1, day = d.getDate();
+  return d.getFullYear() + "-" + (m<10?"0":"") + m + "-" + (day<10?"0":"") + day; }
+
+/* ============ Navigation ============ */
+var NAVMAP = {home:"nav-home", skills:"nav-skills", skill:"nav-skills", logpick:"nav-log",
+  logform:"nav-log", history:"nav-history", export:"nav-more", settings:"nav-more",
+  about:"nav-more", privacy:"nav-more"};
+var currentView = "home";
+function show(view){
+  currentView = view;
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+  var el = document.getElementById("view-" + view);
+  if(el) el.classList.add("active");
+  document.querySelectorAll(".bottomnav button").forEach(function(b){ b.classList.remove("on"); });
+  var nb = document.getElementById(NAVMAP[view] || "nav-home");
+  if(nb) nb.classList.add("on");
+  closeSheets();
+  window.scrollTo(0,0);
+  if(view === "home") renderHome();
+  if(view === "skills") renderSkills();
+  if(view === "history") renderHistory();
+  if(view === "export") renderExport();
+  if(view === "settings") renderSettings();
+}
+function openSheet(id){
+  document.getElementById("scrim").classList.add("show");
+  document.querySelectorAll(".sheet").forEach(function(s){ s.classList.toggle("show", s.id === id); });
+}
+function closeSheets(){
+  document.getElementById("scrim").classList.remove("show");
+  document.querySelectorAll(".sheet").forEach(function(s){ s.classList.remove("show"); });
+  document.getElementById("confirmDialog").classList.remove("show");
+}
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+var confirmCb = null;
+function confirmDlg(title, body, okLabel, cb){
+  document.getElementById("cd-title").textContent = title;
+  document.getElementById("cd-body").textContent = body;
+  document.getElementById("cd-ok").textContent = okLabel;
+  document.getElementById("scrim").classList.add("show");
+  document.getElementById("confirmDialog").classList.add("show");
+  confirmCb = cb;
+}
+document.getElementById("cd-cancel").addEventListener("click", closeSheets);
+document.getElementById("cd-ok").addEventListener("click", function(){
+  var cb = confirmCb; confirmCb = null; closeSheets(); if(cb) cb();
+});
+document.getElementById("scrim").addEventListener("click", closeSheets);
+document.getElementById("nav-home").addEventListener("click", function(){ show("home"); });
+document.getElementById("nav-skills").addEventListener("click", function(){ show("skills"); });
+document.getElementById("nav-log").addEventListener("click", function(){ openLogPicker(); });
+document.getElementById("nav-history").addEventListener("click", function(){ show("history"); });
+document.getElementById("nav-more").addEventListener("click", function(){ openSheet("moreSheet"); });
+document.querySelectorAll("#moreSheet .menuitem").forEach(function(b){
+  b.addEventListener("click", function(){ show(b.getAttribute("data-goto")); });
+});
+document.querySelectorAll("[data-back]").forEach(function(b){
+  b.addEventListener("click", function(){ show(b.getAttribute("data-back")); });
+});
+
+/* ============ Shared render helpers ============ */
+function progressHtml(skillId){
+  var t = db.targets[skillId];
+  if(!t) return "";
+  var st = statsFor(skillId);
+  var ratio = Math.min(1, st.ok / t);
+  var done = st.ok >= t;
+  return '<div class="row" style="margin-top:var(--sp-2)"><div class="grow">' +
+    '<div class="cap">' + st.ok + " of " + t + " successful" + (done ? " · target met ✓" : "") + '</div>' +
+    '<div class="pbar"><div class="fill' + (done ? " done" : "") + '" data-ratio="' + ratio + '"></div></div>' +
+    '</div></div>';
+}
+function animateBars(root){
+  (root || document).querySelectorAll(".pbar .fill").forEach(function(f){
+    var r = parseFloat(f.getAttribute("data-ratio") || "0");
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ f.style.transform = "scaleX(" + r + ")"; }); });
+  });
+}
+function entryCardHtml(e){
+  var sk = skillById(e.skill);
+  return '<div class="card tappable" data-entry="' + e.id + '">' +
+    '<div class="row"><div class="grow"><div class="skillname">' + esc(sk.name) + '</div>' +
+    '<div class="entrymeta">' + fmtDate(e.date) + " · " + esc(e.setting) + " · " + esc(e.age) + '</div></div>' +
+    '<span class="badge ' + (e.ok ? "ok" : "att") + '">' + (e.ok ? "✓ Successful" : "Attempt") + '</span></div>' +
+    (e.preceptor ? '<div class="entrymeta" style="margin-top:var(--sp-1)">Preceptor: ' + esc(e.preceptor) + '</div>' : "") +
+    (e.notes ? '<div class="entrymeta" style="margin-top:var(--sp-1)">' + esc(e.notes) + '</div>' : "") +
+    '</div>';
+}
+function bindEntryCards(root){
+  (root || document).querySelectorAll("[data-entry]").forEach(function(c){
+    c.addEventListener("click", function(){ openEntryEditor(c.getAttribute("data-entry")); });
+  });
+}
+function sortedEntries(){
+  return db.entries.slice().sort(function(a,b){
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+}
+
+/* ============ Home ============ */
+function renderHome(){
+  var total = db.entries.length;
+  var ok = db.entries.filter(function(e){ return e.ok; }).length;
+  document.getElementById("st-total").textContent = total;
+  document.getElementById("st-rate").textContent = total ? Math.round(ok/total*100) + "%" : "—";
+  var ws = weekStartStr();
+  document.getElementById("st-week").textContent = db.entries.filter(function(e){ return e.date >= ws; }).length;
+  var tIds = Object.keys(db.targets).filter(function(k){ return db.targets[k] > 0; });
+  var met = tIds.filter(function(k){ return statsFor(k).ok >= db.targets[k]; }).length;
+  document.getElementById("st-targets").textContent = met + "/" + tIds.length;
+  var tw = document.getElementById("home-targets-wrap");
+  var th = document.getElementById("home-targets");
+  if(tIds.length){
+    tw.classList.remove("hidden");
+    th.innerHTML = tIds.map(function(k){
+      var sk = skillById(k);
+      return '<div class="card tappable" data-gotoskill="' + k + '"><div class="skillname">' + esc(sk.name) + '</div>' + progressHtml(k) + '</div>';
+    }).join("");
+    th.querySelectorAll("[data-gotoskill]").forEach(function(c){
+      c.addEventListener("click", function(){ openSkill(c.getAttribute("data-gotoskill")); });
+    });
+    animateBars(th);
+  } else {
+    tw.classList.add("hidden"); th.innerHTML = "";
+  }
+  var rec = sortedEntries().slice(0,5);
+  document.getElementById("home-recent").innerHTML = rec.map(entryCardHtml).join("");
+  document.getElementById("home-empty").classList.toggle("hidden", total > 0);
+  bindEntryCards(document.getElementById("home-recent"));
+}
+
+/* ============ Skills ============ */
+function skillRowHtml(sk){
+  var st = statsFor(sk.id);
+  var count = st.att ? (st.ok + " successful · " + st.att + " attempts") : "Not logged yet";
+  return '<div class="card tappable" data-skill="' + sk.id + '">' +
+    '<div class="row"><div class="grow"><div class="skillname">' + esc(sk.name) + '</div>' +
+    '<div class="entrymeta">' + count + (st.rate !== null ? " · " + st.rate + "% success" : "") + '</div></div>' +
+    (db.targets[sk.id] ? '<span class="badge teal">Target ' + db.targets[sk.id] + '</span>' : "") +
+    '</div>' + progressHtml(sk.id) + '</div>';
+}
+function renderSkills(){
+  var q = (document.getElementById("skills-search").value || "").toLowerCase();
+  var all = allSkills();
+  var html = "";
+  CATS.forEach(function(cat){
+    var inCat = all.filter(function(s){ return s.cat === cat.id && (!q || s.name.toLowerCase().indexOf(q) >= 0); });
+    if(!inCat.length) return;
+    html += '<h2 class="sec-title">' + esc(cat.name) + '</h2>' + inCat.map(skillRowHtml).join("");
+  });
+  document.getElementById("skills-list").innerHTML = html ||
+    '<div class="empty"><p>No skills match your search.</p></div>';
+  document.querySelectorAll("#skills-list [data-skill]").forEach(function(c){
+    c.addEventListener("click", function(){ openSkill(c.getAttribute("data-skill")); });
+  });
+  animateBars(document.getElementById("skills-list"));
+}
+document.getElementById("skills-search").addEventListener("input", renderSkills);
+document.getElementById("btn-add-skill").addEventListener("click", function(){
+  document.getElementById("addskill-card").classList.remove("hidden");
+  document.getElementById("btn-add-skill").classList.add("hidden");
+  document.getElementById("addskill-name").focus();
+});
+document.getElementById("addskill-cancel").addEventListener("click", function(){
+  document.getElementById("addskill-card").classList.add("hidden");
+  document.getElementById("btn-add-skill").classList.remove("hidden");
+});
+document.getElementById("addskill-save").addEventListener("click", function(){
+  var name = document.getElementById("addskill-name").value.trim();
+  if(!name){ toast("Skill name is required"); return; }
+  var id = "c" + Date.now().toString(36);
+  db.custom.push({id:id, name:name});
+  document.getElementById("addskill-name").value = "";
+  document.getElementById("addskill-card").classList.add("hidden");
+  document.getElementById("btn-add-skill").classList.remove("hidden");
+  saveDb(); toast("Skill added");
+  openSkill(id);
+});
+
+/* ============ Skill detail ============ */
+var currentSkill = null;
+function openSkill(id){
+  currentSkill = id;
+  var sk = skillById(id);
+  var st = statsFor(id);
+  document.getElementById("sk-name").textContent = sk.name;
+  document.getElementById("sk-cat").textContent = catName(sk.cat) + (sk.custom ? " · your custom skill" : "");
+  document.getElementById("sk-ok").textContent = st.ok;
+  document.getElementById("sk-att").textContent = st.att;
+  document.getElementById("sk-rate").textContent = st.rate !== null ? st.rate + "%" : "—";
+  document.getElementById("sk-last").textContent = st.last ? fmtDate(st.last) : "—";
+  document.getElementById("sk-progress").innerHTML = progressHtml(id) ||
+    '<p class="cap" style="margin-top:var(--sp-2)">No target set yet.</p>';
+  animateBars(document.getElementById("sk-progress"));
+  document.getElementById("sk-target-input").value = db.targets[id] || "";
+  var hist = sortedEntries().filter(function(e){ return e.skill === id; });
+  document.getElementById("sk-history").innerHTML = hist.length ? hist.map(entryCardHtml).join("") :
+    '<div class="empty"><p>No entries for this skill yet.</p></div>';
+  bindEntryCards(document.getElementById("sk-history"));
+  document.getElementById("sk-custom-wrap").classList.toggle("hidden", !sk.custom);
+  show("skill");
+}
+document.getElementById("sk-target-set").addEventListener("click", function(){
+  var v = parseInt(document.getElementById("sk-target-input").value, 10);
+  if(isNaN(v) || v < 0){ toast("Enter a target number"); return; }
+  if(v === 0){ delete db.targets[currentSkill]; } else { db.targets[currentSkill] = v; }
+  saveDb(); openSkill(currentSkill); toast(v ? "Target set" : "Target cleared");
+});
+document.getElementById("sk-target-clear").addEventListener("click", function(){
+  delete db.targets[currentSkill]; saveDb(); openSkill(currentSkill); toast("Target cleared");
+});
+document.getElementById("sk-log-btn").addEventListener("click", function(){ openLogForm(currentSkill, null); });
+document.getElementById("sk-delete-custom").addEventListener("click", function(){
+  var id = currentSkill;
+  confirmDlg("Delete this custom skill?",
+    "The skill is removed from the library. Entries already logged for it stay in your history and exports.",
+    "Delete skill", function(){
+      var nm = skillById(id).name;
+      db.custom = db.custom.filter(function(c){ return c.id !== id; });
+      if(db.entries.some(function(e){ return e.skill === id; })) db.orphans[id] = nm;
+      delete db.targets[id];
+      saveDb(); show("skills"); toast("Skill deleted");
+    });
+});
+
+/* ============ Log form ============ */
+var formSkill = null, formEntryId = null, formOk = true;
+function chipGroup(el, values, current, cb){
+  el.innerHTML = "";
+  values.forEach(function(v){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip" + (v === current ? " on" : "");
+    b.textContent = v;
+    b.addEventListener("click", function(){
+      el.querySelectorAll(".chip").forEach(function(c){ c.classList.remove("on"); });
+      b.classList.add("on"); cb(v);
+    });
+    el.appendChild(b);
+  });
+}
+function openLogPicker(){
+  document.getElementById("logpick-search").value = "";
+  renderLogPicker();
+  show("logpick");
+}
+function renderLogPicker(){
+  var q = (document.getElementById("logpick-search").value || "").toLowerCase();
+  var all = allSkills();
+  var html = "";
+  CATS.forEach(function(cat){
+    var inCat = all.filter(function(s){ return s.cat === cat.id && (!q || s.name.toLowerCase().indexOf(q) >= 0); });
+    if(!inCat.length) return;
+    html += '<h2 class="sec-title">' + esc(cat.name) + '</h2>' + inCat.map(function(sk){
+      var st = statsFor(sk.id);
+      return '<div class="card tappable" data-pick="' + sk.id + '"><div class="row"><div class="grow">' +
+        '<div class="skillname">' + esc(sk.name) + '</div>' +
+        '<div class="entrymeta">' + (st.att ? st.ok + " successful of " + st.att + " attempts" : "Not logged yet") + '</div>' +
+        '</div><span class="badge teal">Log</span></div></div>';
+    }).join("");
+  });
+  document.getElementById("logpick-list").innerHTML = html ||
+    '<div class="empty"><p>No skills match your search.</p></div>';
+  document.querySelectorAll("#logpick-list [data-pick]").forEach(function(c){
+    c.addEventListener("click", function(){ openLogForm(c.getAttribute("data-pick"), null); });
+  });
+}
+document.getElementById("logpick-search").addEventListener("input", renderLogPicker);
+
+function setResult(ok){
+  formOk = ok;
+  document.getElementById("lf-ok").classList.toggle("on-ok", ok);
+  document.getElementById("lf-att").classList.toggle("on-att", !ok);
+}
+document.getElementById("lf-ok").addEventListener("click", function(){ setResult(true); });
+document.getElementById("lf-att").addEventListener("click", function(){ setResult(false); });
+
+var formSetting = "Field", formAge = "Adult";
+function openLogForm(skillId, entryId){
+  var e = null;
+  if(entryId){ for(var i=0;i<db.entries.length;i++) if(db.entries[i].id === entryId) e = db.entries[i]; }
+  if(!skillId && e) skillId = e.skill;
+  formSkill = skillId; formEntryId = entryId;
+  var sk = skillById(skillId);
+  document.getElementById("lf-title").textContent = e ? "Edit entry" : "Log entry";
+  document.getElementById("lf-skillname").textContent = sk.name + " · " + catName(sk.cat);
+  document.getElementById("lf-back").textContent = e ? "‹ Back" : "‹ Choose a different skill";
+  setResult(e ? !!e.ok : true);
+  document.getElementById("lf-date").value = e ? e.date : todayStr();
+  formSetting = e ? e.setting : "Field";
+  formAge = e ? e.age : "Adult";
+  chipGroup(document.getElementById("lf-setting"), SETTINGS, formSetting, function(v){ formSetting = v; });
+  chipGroup(document.getElementById("lf-age"), AGES, formAge, function(v){ formAge = v; });
+  document.getElementById("lf-preceptor").value = e ? (e.preceptor || "") : "";
+  document.getElementById("lf-notes").value = e ? (e.notes || "") : "";
+  document.getElementById("lf-delete-wrap").classList.toggle("hidden", !e);
+  show("logform");
+}
+function openEntryEditor(entryId){ openLogForm(null, entryId); }
+document.getElementById("lf-back").addEventListener("click", function(){
+  if(formEntryId){ show("history"); } else { openLogPicker(); }
+});
+document.getElementById("lf-save").addEventListener("click", function(){
+  var date = document.getElementById("lf-date").value;
+  if(!date){ toast("Pick a date"); return; }
+  var pre = document.getElementById("lf-preceptor").value.trim();
+  var notes = document.getElementById("lf-notes").value.trim();
+  if(formEntryId){
+    for(var i=0;i<db.entries.length;i++){
+      if(db.entries[i].id === formEntryId){
+        db.entries[i].ok = formOk; db.entries[i].date = date;
+        db.entries[i].setting = formSetting; db.entries[i].age = formAge;
+        db.entries[i].preceptor = pre; db.entries[i].notes = notes;
+      }
+    }
+    saveDb(); toast("Entry updated"); show("history");
+  } else {
+    db.entries.push({id:uid(), skill:formSkill, date:date, setting:formSetting, age:formAge,
+      ok:formOk, preceptor:pre, notes:notes, createdAt:Date.now()});
+    saveDb(); toast("Entry logged ✓");
+    openSkill(formSkill);
+  }
+});
+document.getElementById("lf-delete").addEventListener("click", function(){
+  var id = formEntryId;
+  confirmDlg("Delete this entry?", "This entry is removed from your log and your counts adjust immediately. There is no undo.", "Delete entry", function(){
+    db.entries = db.entries.filter(function(e){ return e.id !== id; });
+    saveDb(); toast("Entry deleted"); show("history");
+  });
+});
+
+/* ============ History ============ */
+function renderHistory(){
+  var sel = document.getElementById("hist-skill");
+  var cur = sel.value;
+  sel.innerHTML = '<option value="">All skills</option>' + allSkills().map(function(sk){
+    return '<option value="' + sk.id + '">' + esc(sk.name) + '</option>';
+  }).join("");
+  sel.value = cur;
+  var q = (document.getElementById("hist-search").value || "").toLowerCase();
+  var fSkill = sel.value, fSetting = document.getElementById("hist-setting").value,
+      fResult = document.getElementById("hist-result").value;
+  var list = sortedEntries().filter(function(e){
+    if(fSkill && e.skill !== fSkill) return false;
+    if(fSetting && e.setting !== fSetting) return false;
+    if(fResult === "ok" && !e.ok) return false;
+    if(fResult === "att" && e.ok) return false;
+    if(q && ((e.notes || "") + " " + (e.preceptor || "")).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  document.getElementById("hist-count").textContent =
+    list.length + (list.length === 1 ? " entry" : " entries") + " shown · tap an entry to edit";
+  document.getElementById("hist-list").innerHTML = list.length ? list.map(entryCardHtml).join("") :
+    '<div class="empty"><p>No entries match these filters.</p></div>';
+  bindEntryCards(document.getElementById("hist-list"));
+}
+document.getElementById("hist-search").addEventListener("input", renderHistory);
+document.getElementById("hist-skill").addEventListener("change", renderHistory);
+document.getElementById("hist-setting").addEventListener("change", renderHistory);
+document.getElementById("hist-result").addEventListener("change", renderHistory);
+
+/* ============ Export ============ */
+function buildReport(){
+  var lines = [];
+  lines.push("MEDIC SKILLS LOG — SKILLS RECORD");
+  if(db.settings.name) lines.push("Name: " + db.settings.name);
+  if(db.settings.program) lines.push("Program / agency: " + db.settings.program);
+  lines.push("Generated: " + fmtDate(todayStr()));
+  lines.push("Entries record a skill, date, setting, and patient age band only. No patient identifiers are stored in this log.");
+  lines.push("");
+  lines.push("SUMMARY BY SKILL");
+  lines.push("----------------------------------------");
+  var all = allSkills();
+  CATS.forEach(function(cat){
+    var inCat = all.filter(function(s){ return s.cat === cat.id; });
+    var any = inCat.some(function(s){ return statsFor(s.id).att > 0 || db.targets[s.id]; });
+    if(!any) return;
+    lines.push("");
+    lines.push(cat.name.toUpperCase());
+    inCat.forEach(function(sk){
+      var st = statsFor(sk.id);
+      if(!st.att && !db.targets[sk.id]) return;
+      var line = sk.name + ": " + st.ok + " successful / " + st.att + " attempts" +
+        (st.rate !== null ? " (" + st.rate + "%)" : "");
+      if(db.targets[sk.id]) line += " — target " + db.targets[sk.id] + (st.ok >= db.targets[sk.id] ? " (met)" : "");
+      lines.push(line);
+    });
+  });
+  var total = db.entries.length, ok = db.entries.filter(function(e){ return e.ok; }).length;
+  lines.push("");
+  lines.push("TOTAL: " + ok + " successful / " + total + " attempts" + (total ? " (" + Math.round(ok/total*100) + "%)" : ""));
+  lines.push("");
+  lines.push("FULL LOG (newest first)");
+  lines.push("----------------------------------------");
+  sortedEntries().forEach(function(e){
+    var sk = skillById(e.skill);
+    var line = e.date + " | " + sk.name + " | " + e.setting + " | " + e.age + " | " + (e.ok ? "Successful" : "Attempt");
+    if(e.preceptor) line += " | Preceptor: " + e.preceptor;
+    lines.push(line);
+    if(e.notes) lines.push("    Notes: " + e.notes);
+  });
+  if(!total) lines.push("(no entries yet)");
+  lines.push("");
+  lines.push("This record was generated by Medic Skills Log, a personal record-keeping app. It is a self-maintained training log, not an official transcript.");
+  return lines.join("\n");
+}
+function buildCsv(){
+  var rows = [["Date","Skill","Category","Setting","Age band","Result","Preceptor","Notes"]];
+  sortedEntries().forEach(function(e){
+    var sk = skillById(e.skill);
+    rows.push([e.date, sk.name, catName(sk.cat), e.setting, e.age, e.ok ? "Successful" : "Attempt",
+      e.preceptor || "", (e.notes || "").replace(/\s*\n\s*/g, " ")]);
+  });
+  return rows.map(function(r){
+    return r.map(function(c){ return '"' + String(c).replace(/"/g, '""') + '"'; }).join(",");
+  }).join("\n");
+}
+function renderExport(){
+  document.getElementById("ex-preview").textContent = buildReport();
+}
+document.getElementById("ex-share").addEventListener("click", function(){
+  var txt = buildReport();
+  if(window.AndroidBridge && AndroidBridge.shareText){ AndroidBridge.shareText("Medic Skills Log — skills record", txt); }
+  else { toast("Sharing is available in the app"); }
+});
+document.getElementById("ex-txt").addEventListener("click", function(){
+  if(window.AndroidBridge && AndroidBridge.saveTextFile){ AndroidBridge.saveTextFile("medic-skills-log-" + todayStr() + ".txt", buildReport()); }
+  else { toast("Export is available in the app"); }
+});
+document.getElementById("ex-csv").addEventListener("click", function(){
+  if(window.AndroidBridge && AndroidBridge.saveTextFile){ AndroidBridge.saveTextFile("medic-skills-log-" + todayStr() + ".csv", buildCsv()); }
+  else { toast("Export is available in the app"); }
+});
+document.getElementById("ex-print").addEventListener("click", function(){
+  document.getElementById("printtext").textContent = buildReport();
+  if(window.AndroidBridge && AndroidBridge.printDoc){ AndroidBridge.printDoc(); }
+  else { window.print(); }
+});
+
+/* ============ Settings ============ */
+function renderSettings(){
+  document.getElementById("set-name").value = db.settings.name || "";
+  document.getElementById("set-program").value = db.settings.program || "";
+  paintMotionSwitch();
+}
+function paintMotionSwitch(){
+  var sw = document.getElementById("set-motion");
+  sw.classList.toggle("on", !!db.settings.reduceMotion);
+  sw.setAttribute("aria-checked", db.settings.reduceMotion ? "true" : "false");
+  document.body.classList.toggle("reduced", !!db.settings.reduceMotion);
+}
+document.getElementById("set-motion").addEventListener("click", function(){
+  db.settings.reduceMotion = !db.settings.reduceMotion;
+  saveDb(); paintMotionSwitch();
+});
+document.getElementById("set-save").addEventListener("click", function(){
+  db.settings.name = document.getElementById("set-name").value.trim();
+  db.settings.program = document.getElementById("set-program").value.trim();
+  saveDb(); toast("Settings saved");
+});
+document.getElementById("set-erase").addEventListener("click", function(){
+  confirmDlg("Erase all data?",
+    "Every entry, target, custom skill, and setting is permanently deleted from this device. Export first if you need the record.",
+    "Erase everything", function(){
+      db = blankDb(); saveDb(); paintMotionSwitch(); show("home"); toast("All data erased");
+    });
+});
+
+/* ============ Init ============ */
+paintMotionSwitch();
+show("home");
+</script>
+</body>
+</html>
