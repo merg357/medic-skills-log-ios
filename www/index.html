@@ -197,6 +197,20 @@ body.reduced *,body.reduced *::before,body.reduced *::after{
   #printdoc{display:block; font-family:Georgia,serif; color:#000; padding:16px}
   #printdoc pre{white-space:pre-wrap; font-family:inherit; font-size:13px; line-height:1.5}
 }
+
+/* ---------- pro / promo (v1.1) ---------- */
+.backlink{background:none;border:none;color:var(--primary);font-size:15px;font-weight:600;
+  padding:10px 4px 10px 0;cursor:pointer;text-align:left}
+.promo-row{display:flex; gap:10px; margin-top:10px}
+.promo-row input{flex:1; min-width:0}
+.promo-status{font-size:13.5px; margin:8px 0 0; min-height:18px; color:var(--on-variant)}
+.promo-status.err{color:var(--danger)}
+.promo-status.ok{color:var(--primary)}
+.fvp{display:flex; gap:10px; margin:6px 0}
+.fvp .col{flex:1; min-width:0}
+.fvp h4{margin:0 0 6px; font-size:14px}
+.fvp ul{margin:0; padding-left:18px}
+.fvp li{margin:3px 0; font-size:13.5px}
 </style>
 </head>
 <body>
@@ -215,6 +229,8 @@ body.reduced *,body.reduced *::before,body.reduced *::after{
 
   <!-- HOME / DASHBOARD -->
   <section class="view" id="view-home">
+    <div class="card" id="flip-banner" style="margin-bottom:12px"><strong>Now free.</strong> All skills, logging, targets and history are free. Pro unlocks exporting your record. <button class="btn small" id="flip-banner-btn" style="margin-left:8px">Free vs Pro</button></div>
+      
     <div class="statgrid">
       <div class="stat"><div class="num" id="st-total">0</div><div class="lbl">Total entries logged</div></div>
       <div class="stat"><div class="num" id="st-rate">—</div><div class="lbl">Success rate</div></div>
@@ -281,6 +297,7 @@ body.reduced *,body.reduced *::before,body.reduced *::after{
 
   <!-- LOG: SKILL PICKER -->
   <section class="view" id="view-logpick">
+    <button class="backlink" data-prback>&#8249; Back</button>
     <h2 style="font-size:var(--fs-title);line-height:var(--lh-title)">Log a skill</h2>
     <p class="cap">Pick the skill you performed. Entries take seconds — you can add detail now or edit later.</p>
     <div class="search"><input type="text" id="logpick-search" placeholder="Search skills…" autocomplete="off"></div>
@@ -358,6 +375,16 @@ body.reduced *,body.reduced *::before,body.reduced *::after{
   <section class="view" id="view-settings">
     <button class="backlink" data-back="home">‹ Back</button>
     <h2 style="font-size:var(--fs-title);line-height:var(--lh-title)">Settings</h2>
+    
+      <div class="card" id="pro-more-card">
+        <h3>Pro</h3>
+        <p id="pro-more-line">Free version — the core of Medic Skills Log is free. Pro is a one-time $0.99 unlock.</p>
+        <button class="btn primary block" id="btn-gopro">See Pro &amp; unlock</button>
+        <button class="btn block" id="btn-restore-purchase" style="margin-top:8px">Restore purchases</button>
+        <p class="promo-status" id="billing-status"></p>
+        
+      </div>
+
     <label class="flabel" for="set-name">Your name (shown on exports)</label>
     <input type="text" id="set-name" placeholder="e.g. J. Mergenthaler" autocomplete="off">
     <label class="flabel" for="set-program">Program / agency (shown on exports)</label>
@@ -383,7 +410,7 @@ body.reduced *,body.reduced *::before,body.reduced *::after{
       <p class="small"><strong>Records only.</strong> This app does not provide medical advice, treatment protocols, drug information, or dosing guidance of any kind, and it is not affiliated with or endorsed by any certifying body or education program. Your program's own requirements and your medical director's protocols always govern.</p>
       <p class="small"><strong>No patient identifiers — by design.</strong> There is no field for a patient's name or any identifying detail. Entries record a skill, a date, a setting, and an age band only. Keep it that way: never put patient-identifying information in the notes field.</p>
       <p class="small">The built-in skill list follows the skill categories used in published paramedic education standards and skills-lab portfolios (airway &amp; ventilation, vascular access, cardiac, medication administration, assessment, trauma, OB &amp; pediatrics). Targets are yours to set — the app ships with none, because programs differ.</p>
-      <p class="small mut">Version 1.0.0 · Works fully offline · All data stays on this device.</p>
+      <p class="small mut">Version 1.1.0 · Works fully offline · All data stays on this device.</p>
     </div>
   </section>
 
@@ -397,6 +424,26 @@ body.reduced *,body.reduced *::before,body.reduced *::after{
       <p class="small">Uninstalling the app, or using Erase all data in Settings, permanently deletes the stored record from this device.</p>
     </div>
   </section>
+
+    <!-- ================= PRO (v1.1) ================= -->
+    <section class="view" id="view-pro">
+      <button class="backlink" id="btn-pro-back">&#8249; Back</button>
+      <h2>Medic Skills Log Pro</h2>
+      <div class="card">
+        <h3 id="pro-state-title">Free version</h3>
+        <p id="pro-state-sub">Logging and targets are free. Pro adds exporting your record.</p>
+        <h3 style="margin-top:14px">Free vs Pro — honestly</h3>
+        <div class="fvp">
+          <div class="col"><h4>Free, forever</h4><ul><li>All 42 built-in skills plus your own custom skills</li><li>Two-tap logging with setting and age band</li><li>Per-skill requirement targets and progress</li><li>Full searchable, filterable history</li></ul></div>
+          <div class="col"><h4>Pro adds</h4><ul><li>Share the preceptor-ready report as text</li><li>Save the report as .txt or the full log as .csv</li><li>Print / save the report as PDF</li></ul></div>
+        </div>
+        <button class="btn primary block" id="btn-buy">Unlock Pro — $0.99 one time</button>
+        <button class="btn block" id="btn-buy-restore" style="margin-top:8px">Restore purchases</button>
+        <p class="promo-status" id="pro-billing-status"></p>
+      </div>
+      
+      <p class="note">Bought the earlier paid version of Medic Skills Log? Pro turns on automatically on that device — no charge, ever. One-time purchase: no subscriptions, no ads, nothing else to buy.</p>
+    </section>
 </main>
 
 <nav class="bottomnav">
@@ -411,7 +458,8 @@ body.reduced *,body.reduced *::before,body.reduced *::after{
 
 <div class="sheet" id="moreSheet">
   <h2>More</h2>
-  <button class="menuitem" data-goto="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>Export record</button>
+  <button class="menuitem" data-goto="pro">Pro &amp; promo codes</button>
+      <button class="menuitem" data-goto="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>Export record</button>
   <button class="menuitem" data-goto="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.06-.4.1-.8.1-1.2Z"/></svg>Settings</button>
   <button class="menuitem" data-goto="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>About</button>
   <button class="menuitem" data-goto="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.2-7 10-3.8-1.8-7-5-7-10V6z"/></svg>Privacy</button>
@@ -531,9 +579,27 @@ function weekStartStr(){ var d = new Date(); var dow = (d.getDay()+6)%7; d.setDa
 /* ============ Navigation ============ */
 var NAVMAP = {home:"nav-home", skills:"nav-skills", skill:"nav-skills", logpick:"nav-log",
   logform:"nav-log", history:"nav-history", export:"nav-more", settings:"nav-more",
-  about:"nav-more", privacy:"nav-more"};
+  about:"nav-more", privacy:"nav-more", pro:"nav-more"};
 var currentView = "home";
+var __hist = [], __backNav = false;
+var __TABS = {home:1, skills:1, history:1};
+function __navPush(view){
+  if(__backNav || view === currentView) return;
+  if(__TABS[view]){ __hist.length = 0; }
+  else { __hist.push(currentView); }
+}
+function __syncSub(){
+  try{ if(window.AndroidBridge && AndroidBridge.setSubScreen)
+    AndroidBridge.setSubScreen(__hist.length > 0 || document.getElementById("scrim").classList.contains("show")); }catch(e){}
+}
+window.PRBack = function(){
+  if(document.getElementById("scrim").classList.contains("show")){ closeSheets(); return; }
+  var prev = __hist.pop();
+  if(prev){ __backNav = true; show(prev); __backNav = false; __syncSub(); }
+};
+function openPro(){ show("pro"); }
 function show(view){
+  __navPush(view);
   currentView = view;
   document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
   var el = document.getElementById("view-" + view);
@@ -548,15 +614,18 @@ function show(view){
   if(view === "history") renderHistory();
   if(view === "export") renderExport();
   if(view === "settings") renderSettings();
+  if(view === "pro") renderProState();
+  __syncSub();
 }
 function openSheet(id){
-  document.getElementById("scrim").classList.add("show");
+  document.getElementById("scrim").classList.add("show"); __syncSub();
   document.querySelectorAll(".sheet").forEach(function(s){ s.classList.toggle("show", s.id === id); });
 }
 function closeSheets(){
   document.getElementById("scrim").classList.remove("show");
   document.querySelectorAll(".sheet").forEach(function(s){ s.classList.remove("show"); });
   document.getElementById("confirmDialog").classList.remove("show");
+  __syncSub();
 }
 var toastTimer = null;
 function toast(msg){
@@ -588,7 +657,9 @@ document.querySelectorAll("#moreSheet .menuitem").forEach(function(b){
   b.addEventListener("click", function(){ show(b.getAttribute("data-goto")); });
 });
 document.querySelectorAll("[data-back]").forEach(function(b){
-  b.addEventListener("click", function(){ show(b.getAttribute("data-back")); });
+  b.addEventListener("click", function(){
+    if(__hist.length){ window.PRBack(); } else { show(b.getAttribute("data-back")); }
+  });
 });
 
 /* ============ Shared render helpers ============ */
@@ -952,19 +1023,23 @@ function renderExport(){
   document.getElementById("ex-preview").textContent = buildReport();
 }
 document.getElementById("ex-share").addEventListener("click", function(){
+  if(!requirePro('Sharing')) return;
   var txt = buildReport();
   if(window.AndroidBridge && AndroidBridge.shareText){ AndroidBridge.shareText("Medic Skills Log — skills record", txt); }
   else { toast("Sharing is available in the app"); }
 });
 document.getElementById("ex-txt").addEventListener("click", function(){
+  if(!requirePro('Saving a .txt')) return;
   if(window.AndroidBridge && AndroidBridge.saveTextFile){ AndroidBridge.saveTextFile("medic-skills-log-" + todayStr() + ".txt", buildReport()); }
   else { toast("Export is available in the app"); }
 });
 document.getElementById("ex-csv").addEventListener("click", function(){
+  if(!requirePro('Saving a .csv')) return;
   if(window.AndroidBridge && AndroidBridge.saveTextFile){ AndroidBridge.saveTextFile("medic-skills-log-" + todayStr() + ".csv", buildCsv()); }
   else { toast("Export is available in the app"); }
 });
 document.getElementById("ex-print").addEventListener("click", function(){
+  if(!requirePro('Printing')) return;
   document.getElementById("printtext").textContent = buildReport();
   if(window.AndroidBridge && AndroidBridge.printDoc){ AndroidBridge.printDoc(); }
   else { window.print(); }
@@ -998,6 +1073,161 @@ document.getElementById("set-erase").addEventListener("click", function(){
       db = blankDb(); saveDb(); paintMotionSwitch(); show("home"); toast("All data erased");
     });
 });
+
+
+/* ================= PRO / BILLING / PROMO / GRANDFATHER (v1.1 flip, fleet pattern) =================
+   Entitlement = Play purchase (medic_pro) OR promo grant (medic_promo) OR
+   grandfather grant (medic_grandfather). The three are independent: a
+   purchase-restore never touches the promo or grandfather flags.
+   Grandfathering: on first run of this build, if the install's
+   firstInstallTime (native bridge) predates the flip release date
+   (2026-12-05T00:00:00Z), Pro is granted permanently on this device.
+   Only salted SHA-256 hashes of the promo codes ship; plaintext lives in
+   BUILD-RECORD only. hash = sha256hex(PROMO_SALT + '|' + CODE). */
+var LSPRO = 'medic_pro', LSPROMO = 'medic_promo', LSPGUARD = 'medic_promo_guard', LSGF = 'medic_grandfather';
+var PROMO_SALT = 'medic·promo·v1';
+var PROMO_HASHES = ['2ebfc015ccb8bc9eaad3845687794ebf701657c8d527be571b5463a2148acb77', '9aa5ec0bc8743a91cdf9a69c8c212d167f086ef43d73a16fb2059b7e7b094287'];
+var FLIP_CUTOFF_MS = 1796428800000; /* 2026-12-05T00:00:00Z */
+function sha256hex(ascii){
+  function rr(v, a){ return (v >>> a) | (v << (32 - a)); }
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const str = unescape(encodeURIComponent(ascii));
+  const len = str.length;
+  const bytes = [];
+  for(let i = 0; i < len; i++) bytes.push(str.charCodeAt(i) & 0xff);
+  const bitLen = len * 8;
+  bytes.push(0x80);
+  while(bytes.length % 64 !== 56) bytes.push(0);
+  bytes.push(0, 0, 0, 0);
+  bytes.push((bitLen >>> 24) & 0xff, (bitLen >>> 16) & 0xff, (bitLen >>> 8) & 0xff, bitLen & 0xff);
+  const w = new Array(64);
+  for(let block = 0; block < bytes.length; block += 64){
+    for(let t = 0; t < 16; t++)
+      w[t] = (bytes[block + t*4] << 24) | (bytes[block + t*4 + 1] << 16) | (bytes[block + t*4 + 2] << 8) | bytes[block + t*4 + 3];
+    for(let t = 16; t < 64; t++){
+      const s0 = rr(w[t-15], 7) ^ rr(w[t-15], 18) ^ (w[t-15] >>> 3);
+      const s1 = rr(w[t-2], 17) ^ rr(w[t-2], 19) ^ (w[t-2] >>> 10);
+      w[t] = (w[t-16] + s0 + w[t-7] + s1) | 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for(let t = 0; t < 64; t++){
+      const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[t] + w[t]) | 0;
+      const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+      const mj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + mj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H = [(H[0]+a)|0, (H[1]+b)|0, (H[2]+c)|0, (H[3]+d)|0, (H[4]+e)|0, (H[5]+f)|0, (H[6]+g)|0, (H[7]+h)|0];
+  }
+  return H.map(x => ('0000000' + (x >>> 0).toString(16)).slice(-8)).join('');
+}
+var isPro = false, promoPro = false, gfPro = false;
+function $p(id){ return document.getElementById(id); }
+function purchaseOwned(){ try{ return localStorage.getItem(LSPRO) === '1'; }catch(e){ return false; } }
+function checkGrandfather(){
+  try{ if(localStorage.getItem(LSGF) === '1') return true; }catch(e){}
+  try{
+    if(window.AndroidBridge && AndroidBridge.getFirstInstallTime){
+      var t = Number(AndroidBridge.getFirstInstallTime());
+      if(t > 0 && t < FLIP_CUTOFF_MS){ try{ localStorage.setItem(LSGF, '1'); }catch(e){} return true; }
+    }
+  }catch(e){}
+  return false;
+}
+function refreshPro(){
+  promoPro = false;
+  try{ promoPro = localStorage.getItem(LSPROMO) === '1'; }catch(e){}
+  gfPro = checkGrandfather();
+  isPro = purchaseOwned() || promoPro || gfPro;
+}
+function renderProState(){
+  var t = $p('pro-state-title'), s = $p('pro-state-sub'); if(!t) return;
+  if(isPro && gfPro && !purchaseOwned() && !promoPro){
+    t.textContent = 'Pro — grandfathered';
+    s.textContent = 'You had the paid version of Medic Skills Log — Pro is yours permanently on this device, no charge. Thank you.';
+  } else if(isPro && promoPro && !purchaseOwned()){
+    t.textContent = 'Pro — promo code';
+    s.textContent = 'Turned on by a promo code on this device — exporting your record (share, .txt, .csv, print / PDF). Thank you.';
+  } else {
+    t.textContent = isPro ? 'Pro is on' : 'Free version';
+    s.textContent = isPro ? 'Exporting your record (share, .txt, .csv, print / PDF). Thank you.' : 'Logging and targets are free. Pro adds exporting your record (share, .txt, .csv, print / PDF).';
+  }
+  var ml = $p('pro-more-line');
+  if(ml) ml.textContent = isPro ? (gfPro && !purchaseOwned() && !promoPro ? 'Pro — grandfathered (you had the paid version). Thank you.' : promoPro && !purchaseOwned() ? 'Pro — promo code. Thank you.' : 'Pro is on. Thank you.') : 'Free version — the core of Medic Skills Log is free. Pro is a one-time $0.99 unlock.';
+  $p('btn-gopro').style.display = isPro ? 'none' : 'block';
+  $p('btn-buy').style.display = isPro ? 'none' : 'block';
+  $p('promo-more-wrap').style.display = isPro ? 'none' : 'block';
+  $p('promo-pro-card').style.display = isPro ? 'none' : 'block';
+  var fb = $p('flip-banner'); if(fb) fb.style.display = isPro ? 'none' : 'block';
+}
+
+$p('btn-gopro').addEventListener('click', function(){ openPro(); });
+$p('btn-buy').addEventListener('click', function(){ buyPro(); });
+$p('btn-restore-purchase').addEventListener('click', function(){ restorePurchase(); });
+$p('btn-buy-restore').addEventListener('click', function(){ restorePurchase(); });
+var _fbb = $p('flip-banner-btn'); if(_fbb) _fbb.addEventListener('click', function(){ openPro(); });
+function billingLine(txt){
+  $p('billing-status').textContent = txt; $p('pro-billing-status').textContent = txt;
+}
+var billingSeq = 0;
+function buyPro(){
+  if(isPro){ toast('Pro is already on'); return; }
+  if(window.BillingBridge && BillingBridge.buy){
+    billingLine('Opening App Store checkout\u2026');
+    var seq = billingSeq;
+    setTimeout(function(){ if(billingSeq===seq && !isPro)
+      billingLine('App Store didn\'t respond — nothing was charged. Check your connection, or use Restore if you already bought Pro.'); }, 7000);
+    BillingBridge.buy();
+  } else {
+    billingLine('App Store billing isn\'t available in this preview — nothing was charged.');
+    toast('Billing unavailable here — nothing charged');
+  }
+}
+function restorePurchase(){
+  if(window.BillingBridge && BillingBridge.restore){
+    billingLine('Checking App Store for a past purchase\u2026');
+    var seq = billingSeq;
+    setTimeout(function(){ if(billingSeq===seq && !isPro)
+      billingLine('App Store didn\'t respond — nothing was changed.'); }, 8000);
+    BillingBridge.restore();
+  } else billingLine('App Store billing isn\'t available in this preview.');
+}
+window.__onBilling = function(b){
+  try{
+    if(!b) return;
+    if(typeof b === 'string'){ try{ b = JSON.parse(b); }catch(e){ return; } }
+    billingSeq++;
+    if(b.owned){ try{ localStorage.setItem(LSPRO,'1'); }catch(e){} refreshPro();
+      billingLine('Pro is active on this device.'); }
+    else if(b.status === 'ready'){ billingLine('App Store is ready' + (b.price ? ' — Pro is ' + b.price + ', one time.' : '.')); }
+    else if(b.status === 'unavailable'){ billingLine('App Store billing is unavailable on this device right now.'); }
+    else if(b.status === 'connecting'){ billingLine('Connecting to App Store\u2026'); }
+    if(b.debug && b.status !== 'ready' && !b.owned) billingLine('App Store billing: ' + b.status + ' (' + b.debug + ')');
+    renderProState();
+  }catch(e){}
+};
+window.__onNativeResume = function(){ refreshPro(); renderProState(); };
+function requirePro(what){
+  if(isPro) return true;
+  openPro(); toast(what + ' is Pro — the rest of Medic Skills Log stays free'); return false;
+}
+refreshPro();
+renderProState();
+if(window.BillingBridge && BillingBridge.refresh){ try{ BillingBridge.refresh(); }catch(e){} }
+
+$p('btn-pro-back').addEventListener('click', function(){ window.PRBack(); });
+document.querySelectorAll('[data-prback]').forEach(function(b){ b.addEventListener('click', function(){ window.PRBack(); }); });
 
 /* ============ Init ============ */
 paintMotionSwitch();
