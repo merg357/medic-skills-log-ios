@@ -9,3 +9,5 @@ Stage: BUILDING (advanced from NOT STARTED on 2026-12-07, ios-port-push-daily).
 - Bundle ID registered via ASC API: com.mergifystudios.medicskillslog (YD9X3S35FV). Profile "Medic Skills Log App Store" 11d894da-4226-4807-8572-82aa692ca38a (ACTIVE).
 - GitHub repo merg357/medic-skills-log-ios created + pushed; 7 CI secrets set; compile-proof SUCCESS (47834778582, flipped-core rebuild 47835917454).
 - Pricing: FREE + $0.99 pro_unlock IAP. Next: ASC app record → IAP product → signed build → TestFlight → listing pack → submit.
+
+- ASC app record CREATED 2026-12-09: **6845264687** (Medic Skills Log, bundle com.mergifystudios.medicskillslog) — via scripted ASC web session (tunnel route, asc_create_app_tun2.py); verified by ASC API GET /v1/apps.
